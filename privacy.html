@@ -23,8 +23,8 @@
   <ul>
     <li><strong>Channel information</strong> (<code>youtube.readonly</code>): channel ID, name, handle, creation date, country, logo address, uploads playlist ID, and view, video and subscriber counts.</li>
     <li><strong>Recent videos</strong> (<code>youtube.readonly</code>): ID, title, publish date, privacy status, and view, like and comment counts.</li>
-    <li><strong>Uploads</strong> (<code>youtube.upload</code>): when the operator explicitly commands an upload, the application sends the chosen video file, title, description, tags, privacy and schedule settings and thumbnail to YouTube. Automated production does not upload or publish.</li>
-    <li><strong>Analytics reports</strong> (<code>yt-analytics.readonly</code>, optional, granted separately): views, likes, comments, subscriber changes, watch time, view duration and retention, countries, traffic sources, content type, and thumbnail impressions and click-through rate. To obtain impression data the application may create a reporting job in the account. Revenue data is not requested.</li>
+    <li><strong>Uploads</strong> (<code>youtube.upload</code>): when the operator explicitly commands an upload, the application sends the chosen video file, title, description, tags, privacy and schedule settings and thumbnail to YouTube. Automated production does not upload or publish. No upload has been performed with this application so far.</li>
+    <li><strong>Analytics reports</strong> (<code>yt-analytics.readonly</code>, optional, granted separately): views, likes, comments, subscriber changes, watch time, view duration and retention, countries, traffic sources, content type, and thumbnail impressions and click-through rate. To obtain impression data the application may create a reporting job in the account. Revenue data is not requested. Because the channel has no videos yet, video-level analytics, audience retention and impression reports have not been exercised with real data.</li>
   </ul>
 
   <h2>2. How the data is used</h2>
@@ -34,7 +34,8 @@
   <ul>
     <li>Data is stored in files on the operator's computer. AEVONTH runs no server that receives it.</li>
     <li>OAuth tokens and client credentials are kept in a separate folder in the operator's user profile. They are protected by the computer's user account and are not additionally encrypted by the application.</li>
-    <li>Stored records include the last channel query, the last analytics report, and an upload history (video ID, file fingerprint, status and time).</li>
+    <li>Stored records are: the last channel query (channel details and counters), the last analytics report (including video IDs and their figures), a status note of the last analytics check, an upload history (video ID, project name, status and time) and a duplicate-upload record (file fingerprint, project name, status and time). The list of recent videos is held in memory only.</li>
+    <li>When the account is authorized again, a backup copy of the previous token is kept in the same protected folder.</li>
     <li>Communication with Google uses HTTPS. The application checks the certificate before sending credentials.</li>
   </ul>
 
@@ -44,15 +45,29 @@
   <h2>5. Limited Use</h2>
   <div class="box"><p>AEVONTH AI Video Studio's use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></div>
 
-  <h2>6. Retention, deletion and revoking access</h2>
+  <h2>6. Retention, refresh, deletion and revoking access</h2>
+  <h3>What the application does automatically</h3>
   <ul>
-    <li>You can revoke the application's access at any time on the <a href="https://security.google.com/settings/security/permissions">Google security settings page</a>.</li>
-    <li>You can delete all stored data by deleting the application's token files and its local channel, analytics and upload records. The application does not delete them automatically.</li>
-    <li>Stored YouTube API data is to be refreshed or deleted at least every 30 days, and authorization is to be checked at least as often.</li>
-    <li>After access is revoked, or on a deletion request, stored data obtained through the YouTube API is deleted within 7 calendar days.</li>
-    <li>The two deadlines above are carried out manually by the operator; the application does not yet enforce them automatically.</li>
-    <li>Videos already uploaded to YouTube are managed in YouTube Studio and are not removed by deleting local data.</li>
+    <li>After the operator accepts the data notice in the application's control panel, cached channel queries and analytics reports that are older than 30 days and have not been refreshed are deleted.</li>
+    <li>This check runs only while the control panel is being used (when the YouTube section is opened or a YouTube query is started from it). There is no background timer, so an unused installation keeps the files until the panel is used again.</li>
+    <li>Without an accepted notice nothing is deleted automatically, and the control panel does not start new YouTube queries. Command-line tools run directly by the operator do not check this acceptance.</li>
   </ul>
+  <h3>What the operator does manually, using the control panel</h3>
+  <ul>
+    <li><strong>Refresh:</strong> channel and analytics data are refreshed only when the operator requests a new query. There is no automatic refresh.</li>
+    <li><strong>Delete local data:</strong> after a typed confirmation, the cached channel queries, the analytics report and its status note are deleted, and video IDs are removed from the upload history. Authorization is kept.</li>
+    <li><strong>Revoke and delete:</strong> after a typed confirmation, the application asks Google to revoke its tokens and deletes the token files, including backup copies, together with the data above. If Google cannot confirm the revocation, the affected token files are kept so that it can be retried.</li>
+    <li>The duplicate-upload record (file fingerprint, project name, status and time, without video ID) and the client credentials file are kept after either action.</li>
+  </ul>
+  <h3>What is not automated</h3>
+  <ul>
+    <li>Checking at least every 30 days that the application is still authorized is the operator's manual task.</li>
+    <li>Access removed on the <a href="https://security.google.com/settings/security/permissions">Google security settings page</a> is not detected automatically. The operator then deletes the stored data with the control panel within 7 calendar days.</li>
+    <li>The 30-day limit for video IDs in the upload history is not enforced automatically; they are removed with the delete actions above.</li>
+    <li>A deletion request sent by email is carried out manually by the operator within 7 calendar days.</li>
+    <li>A reporting job created in the Google account is not removed by these actions, and videos already uploaded to YouTube are managed in YouTube Studio.</li>
+  </ul>
+  <p>The revocation and deletion actions have been tested with test data only; they have not yet been run against the live Google account.</p>
 
   <h2>7. This website</h2>
   <p>This website uses no cookies, analytics, advertising or forms. It is hosted on GitHub Pages; GitHub may record technical data such as visitor IP addresses under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
